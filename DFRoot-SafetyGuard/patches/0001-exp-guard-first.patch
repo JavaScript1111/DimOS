@@ -1,0 +1,26 @@
+--- a/app/src/main/jni/exp.c
++++ b/app/src/main/jni/exp.c
+@@ -16,6 +16,7 @@
+ #include <netinet/in.h>
+ #include <arpa/inet.h>
+ #include "aes256.h"
++#include "kernel_guard.h" /* Safety Guard: pre-flight check, see DFRoot-SafetyGuard */
+ 
+ #define eos(s) (s + strlen(s))
+ 
+@@ -601,6 +602,15 @@
+ 
+ int main(int argc, char **argv) {
+     setvbuf(stdout, NULL, _IONBF, 0);
++    /* SAFETY GUARD: run the read-only compatibility check BEFORE any
++     * page-cache patching. Previously patch_helper() ran first and the
++     * KMI check inside patch_ko() ran second, so an unsupported kernel
++     * was patched before it was checked. On BLOCK we exit here without
++     * touching kernel memory at all. */
++    if (dfroot_guard_run() != DFROOT_GUARD_ALLOW) {
++        printf("guard: BLOCKED - device not compatible, exploit not started\n");
++        return 2;
++    }
+     if (setup(argc, argv) != 0) return 2;
+     int rc = exploit();
+     cleanup();
