@@ -1,0 +1,13 @@
+--- a/app/src/main/jni/CMakeLists.txt
++++ b/app/src/main/jni/CMakeLists.txt
+@@ -36,7 +36,9 @@
+ # AGP only packages lib*.so, so the executable is named libdfroot.so and lands
+ # in the APK's native lib dir. The app execs it from nativeLibraryDir, which is
+ # executable (app data dir is not).
+-add_executable(dfroot exp.c libcxx.S elf_parser.c)
++add_executable(dfroot exp.c libcxx.S elf_parser.c kernel_guard.c)
++target_compile_definitions(dfroot PRIVATE DFROOT_GUARD_HAVE_ZLIB=1)
++target_link_libraries(dfroot z)
+ add_dependencies(dfroot splicehelper_bin)
+ set_target_properties(dfroot PROPERTIES
+     PREFIX "lib"
